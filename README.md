@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Deride - Decentralized Ride Sharing
 
-## Getting Started
+Deride is a decentralized ride-sharing application built on the Ethereum blockchain (Sepolia Testnet). It mimics the core functionality of traditional ride-sharing apps (like Uber or Gojek) but operates using smart contracts for trustless transactions and USDC for payments.
 
-First, run the development server:
+## 🌟 Key Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### For Riders
+-   **Request a Ride**: Submit a ride request with pickup, destination, and distance.
+-   **Auto-Calculated Fare**: Fares are automatically calculated based on distance.
+-   **Unified Payment**: Seamlessly approve and fund rides in a single click using USDC.
+-   **Ride History**: View all your requested rides and their real-time status.
+-   **Secure**: Funds are held in escrow by the smart contract until the ride is completed.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### For Drivers
+-   **Driver Dashboard**: A dedicated dashboard for drivers to manage their work.
+-   **Register**: Drivers can register their vehicle and set their rates (handled by contract).
+-   **Accept Rides**: Browse available ride requests and accept them instantly.
+-   **Manage Trip**: Start and complete trips on-chain.
+-   **Earn USDC**: Receive payments directly to your wallet upon ride completion.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🛠️ Technology Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+-   **Frontend**: [Next.js](https://nextjs.org) (App Router), [React](https://react.dev), [TypeScript](https://www.typescriptlang.org)
+-   **Styling**: [Tailwind CSS](https://tailwindcss.com), [Shadcn UI](https://ui.shadcn.com)
+-   **Blockchain Interaction**: [Wagmi](https://wagmi.sh), [Viem](https://viem.sh), [RainbowKit](https://www.rainbowkit.com)
+-   **Smart Contract**: Solidity (Deployed on Sepolia)
+-   **Notifications**: [Sonner](https://sonner.emilkowal.ski)
 
-## Learn More
+## 🚀 Getting Started
 
-To learn more about Next.js, take a look at the following resources:
+1.  **Clone the repository**
+2.  **Install dependencies**:
+    ```bash
+    npm install
+    ```
+3.  **Configure Environment**:
+    Create a `.env.local` file with your RPC URL and Project ID (for WalletConnect):
+    ```bash
+    NEXT_PUBLIC_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/your-api-key
+    NEXT_PUBLIC_PROJECT_ID=your-project-id
+    ```
+4.  **Run the development server**:
+    ```bash
+    npm run dev
+    ```
+5.  **Open the App**:
+    Visit [http://localhost:3000](http://localhost:3000).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 📄 Smart Contracts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+-   **RideSharing Contract**: `0xEd0a2962cd83e4A2448927CEB8B75C060b9fF762` (Sepolia)
+-   **USDC (Mock)**: `0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238` (Sepolia)
