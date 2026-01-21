@@ -3,7 +3,7 @@
 import { useReadContract, useWriteContract, useWaitForTransactionReceipt, usePublicClient, useAccount } from "wagmi";
 import { toast } from "sonner";
 import { RIDE_SHARING_CONTRACT_ABI, RIDE_SHARING_CONTRACT_ADDRESS, USDC_CONTRACT_ADDRESS, USDC_ABI, Ride } from "@/lib/contracts";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useCallback } from "react";
 
 export function useUser() {
     const { address } = useAccount();
@@ -31,7 +31,7 @@ export function useUser() {
     }, [isConfirming, isConfirmed, confirmError, writeError]);
 
     // 1. Request Ride
-    const requestRide = (pickupLocation: string, destination: string, distance: bigint, notes: string) => {
+    const requestRide = useCallback((pickupLocation: string, destination: string, distance: bigint, notes: string) => {
         try {
             toastId.current = toast.loading("Requesting ride...");
             writeContract({
@@ -43,10 +43,10 @@ export function useUser() {
         } catch (error: any) {
             toast.error(`Request failed: ${error.message}`, { id: toastId.current || undefined });
         }
-    };
+    }, [writeContract]);
 
     // 2. See Detail Ride (Imperative)
-    const getRide = async (rideId: bigint) => {
+    const getRide = useCallback(async (rideId: bigint) => {
         try {
             if (!publicClient) throw new Error("Public client not available");
             const data = await publicClient.readContract({
@@ -61,10 +61,10 @@ export function useUser() {
             toast.error(`Failed to fetch ride details: ${error.message}`);
             return null;
         }
-    };
+    }, [publicClient]);
 
     // Approve USDC (Helper for funding)
-    const approveUSDC = (amount: bigint) => {
+    const approveUSDC = useCallback((amount: bigint) => {
         try {
             toastId.current = toast.loading("Approving USDC...");
             writeContract({
@@ -76,10 +76,10 @@ export function useUser() {
         } catch (error: any) {
             toast.error(`Approval failed: ${error.message}`, { id: toastId.current || undefined });
         }
-    }
+    }, [writeContract]);
 
     // 3. Fund Ride
-    const fundRide = (rideId: bigint) => {
+    const fundRide = useCallback((rideId: bigint) => {
         try {
             toastId.current = toast.loading("Funding ride...");
             writeContract({
@@ -91,10 +91,10 @@ export function useUser() {
         } catch (error: any) {
             toast.error(`Funding failed: ${error.message}`, { id: toastId.current || undefined });
         }
-    };
+    }, [writeContract]);
 
     // 4. Confirm Completion
-    const confirmArrival = (rideId: bigint) => {
+    const confirmArrival = useCallback((rideId: bigint) => {
         try {
             toastId.current = toast.loading("Confirming arrival...");
             writeContract({
@@ -106,10 +106,10 @@ export function useUser() {
         } catch (error: any) {
             toast.error(`Confirmation failed: ${error.message}`, { id: toastId.current || undefined });
         }
-    };
+    }, [writeContract]);
 
     // 5. Cancel Ride (Rider can cancel if status is Requested)
-    const cancelRide = (rideId: bigint) => {
+    const cancelRide = useCallback((rideId: bigint) => {
         try {
             toastId.current = toast.loading("Cancelling ride...");
             writeContract({
@@ -121,7 +121,7 @@ export function useUser() {
         } catch (error: any) {
             toast.error(`Cancellation failed: ${error.message}`, { id: toastId.current || undefined });
         }
-    };
+    }, [writeContract]);
 
     // 5. Get Driver Count
     const { data: driverCount } = useReadContract({
@@ -142,7 +142,7 @@ export function useUser() {
     });
 
     // 7. Get Rider Rides
-    const getRiderRides = async () => {
+    const getRiderRides = useCallback(async () => {
         if (!publicClient || !address) return [];
 
         try {
@@ -161,7 +161,7 @@ export function useUser() {
             // Optional: toast error or just logging
             return [];
         }
-    };
+    }, [publicClient, address]);
 
     return {
         // Actions

@@ -3,7 +3,7 @@
 import { useReadContract, useWriteContract, useWaitForTransactionReceipt, usePublicClient, useAccount } from "wagmi";
 import { toast } from "sonner";
 import { RIDE_SHARING_CONTRACT_ABI, RIDE_SHARING_CONTRACT_ADDRESS, RideStatus, Ride } from "@/lib/contracts";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useCallback } from "react";
 
 export function useDriver() {
     const publicClient = usePublicClient();
@@ -32,7 +32,7 @@ export function useDriver() {
 
 
     // 1. Register Driver
-    const registerDriver = (name: string, plateNumber: string, vehicleType: string, ratePerKm: bigint) => {
+    const registerDriver = useCallback((name: string, plateNumber: string, vehicleType: string, ratePerKm: bigint) => {
         try {
             toastId.current = toast.loading("Registering driver...");
             writeContract({
@@ -44,10 +44,10 @@ export function useDriver() {
         } catch (error: any) {
             toast.error(`Registration failed: ${error.message}`, { id: toastId.current || undefined });
         }
-    };
+    }, [writeContract]);
 
     // 2. Accept Ride
-    const acceptRide = (rideId: bigint) => {
+    const acceptRide = useCallback((rideId: bigint) => {
         try {
             toastId.current = toast.loading("Accepting ride...");
             writeContract({
@@ -59,10 +59,10 @@ export function useDriver() {
         } catch (error: any) {
             toast.error(`Failed to accept ride: ${error.message}`, { id: toastId.current || undefined });
         }
-    };
+    }, [writeContract]);
 
     // 3. Start Ride
-    const startRide = (rideId: bigint) => {
+    const startRide = useCallback((rideId: bigint) => {
         try {
             toastId.current = toast.loading("Starting ride...");
             writeContract({
@@ -74,10 +74,10 @@ export function useDriver() {
         } catch (error: any) {
             toast.error(`Failed to start ride: ${error.message}`, { id: toastId.current || undefined });
         }
-    };
+    }, [writeContract]);
 
     // 4. Complete Ride
-    const completeRide = (rideId: bigint) => {
+    const completeRide = useCallback((rideId: bigint) => {
         try {
             toastId.current = toast.loading("Completing ride...");
             writeContract({
@@ -89,10 +89,10 @@ export function useDriver() {
         } catch (error: any) {
             toast.error(`Failed to complete ride: ${error.message}`, { id: toastId.current || undefined });
         }
-    };
+    }, [writeContract]);
 
     // 5. Cancel Ride
-    const cancelRide = (rideId: bigint) => {
+    const cancelRide = useCallback((rideId: bigint) => {
         try {
             toastId.current = toast.loading("Cancelling ride...");
             writeContract({
@@ -104,7 +104,7 @@ export function useDriver() {
         } catch (error: any) {
             toast.error(`Failed to cancel ride: ${error.message}`, { id: toastId.current || undefined });
         }
-    };
+    }, [writeContract]);
 
     // 6. Get Available Rides
     // Note: getAvailableRides returns a tuple array.
@@ -124,7 +124,7 @@ export function useDriver() {
     }
 
     // 7. Get Ride Details
-    const getRide = async (rideId: bigint) => {
+    const getRide = useCallback(async (rideId: bigint) => {
         try {
             if (!publicClient) throw new Error("Public client not available");
 
@@ -139,12 +139,12 @@ export function useDriver() {
             toast.error(`Failed to get ride details: ${error.message}`);
             throw error;
         }
-    };
+    }, [publicClient]);
 
     // 8. Get Ongoing Rides
     const { address } = useAccount();
 
-    const getOngoingRides = async () => {
+    const getOngoingRides = useCallback(async () => {
         if (!publicClient || !address) return [];
 
         try {
@@ -166,7 +166,7 @@ export function useDriver() {
             console.error("Error fetching ongoing rides:", error);
             return [];
         }
-    };
+    }, [publicClient, address]);
 
     return {
         // Actions
